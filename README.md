@@ -42,6 +42,16 @@ Treating all customers uniformly results in wasted promotional spend, high custo
 ---
 
 ## 6. Data Architecture
+
+```mermaid
+flowchart LR
+    A["cleaned_transactions.csv\n(805,549 rows)"] --> B["Python/rfm_analysis.py\n(Validation + qcut 1-5)"]
+    A --> C["SQL/rfm_customer_queries.sql\n(NTILE(5) + Pareto Queries)"]
+    B --> D["customer_segments.csv\n(5,878 accounts)"]
+    B --> E["segment_summary_statistics.csv"]
+    D --> F["Power BI 4-Page Dashboard"]
+```
+
 ```
 ┌─────────────────────────────────┐
 │     cleaned_transactions.csv    │
@@ -97,6 +107,21 @@ The primary dashboard [Customer Segmentation and RFM Analysis Dashboard.pbix](Cu
 4. **Customer 360 Explorer:** Granular drill-through table inspecting individual customer purchase histories, RFM scores, and segment statuses.
 
 *An alternative executive layout is also preserved in [online retail - executive performace overview.pbix](online%20retail%20-%20executive%20performace%20overview.pbix).*
+
+```text
++-------------------------------------------------------------------------+
+| RFM CUSTOMER INTELLIGENCE DASHBOARD           [Country] [Tier] [Segment]|
++------------+------------------------------------------------------------+
+|  Pages     |  [Rev: £17.74M]  [Accounts: 5,878]  [Champions: 68.1% Rev] |
+|  --------  +------------------------------------------------------------+
+|  1. Exec   |  Segment Revenue Share (Bar)    |  Recency vs Frequency    |
+|  2. RFM    |  [||||||||||||||] Champions     |  (o) High-Value Cluster  |
+|  3. Geo    |  [|||||         ] Loyal         |  (.) Mid-Tier Cohort     |
+|  4. C360   |  [||||          ] At Risk       |  (x) Dormant Churn Risk  |
+|            +------------------------------------------------------------+
+|  [PDF/PBIX]|  Customer 360 Drill-Through: ID | R/F/M | Segment | Spend  |
++------------+------------------------------------------------------------+
+```
 
 ---
 
@@ -176,8 +201,8 @@ Customer Segmentation Analysis/
 ## 16. Installation Instructions
 ```bash
 # Clone the repository
-git clone https://github.com/VIKRAM-1318/Data-Analyst-Portfolio.git
-cd "Data-Analyst-Portfolio/Customer Segmentation Analysis"
+git clone https://github.com/VIKRAM-1318/Customer-Segmentation-RFM-Analysis.git
+cd Customer-Segmentation-RFM-Analysis
 
 # Install Python dependencies
 pip install -r requirements.txt
@@ -185,10 +210,14 @@ pip install -r requirements.txt
 
 ---
 
-## 17. Execution Instructions
+## 17. Execution & Testing Instructions
 ```bash
-# Execute RFM pipeline and generate updated segments:
+# Execute RFM pipeline and generate updated segments
 python Python/rfm_analysis.py
+
+# Run syntax check and unit tests
+python -m py_compile Python/rfm_analysis.py tests/test_rfm_analysis.py
+python -m pytest -v
 ```
 
 ---
