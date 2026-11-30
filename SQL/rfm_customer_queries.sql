@@ -36,6 +36,10 @@ CREATE TABLE customer_rfm_segments (
     Segment_Tier VARCHAR(50)               -- 'High Value', 'Medium Value', 'Low Value/At Risk'
 );
 
+CREATE INDEX idx_transactions_customer ON retail_transactions(CustomerID);
+CREATE INDEX idx_transactions_date ON retail_transactions(InvoiceDate);
+CREATE INDEX idx_segments_segment ON customer_rfm_segments(Segment);
+
 -- ------------------------------------------------------------------------------
 -- 2. RFM METRICS COMPUTATION ENGINE (PURE SQL IMPLEMENTATION)
 -- ------------------------------------------------------------------------------
@@ -103,9 +107,9 @@ SELECT
     Segment,
     Segment_Tier,
     COUNT(CustomerID) AS customer_count,
-    ROUND(COUNT(CustomerID) * 100.0 / (SELECT COUNT(*) FROM customer_rfm_segments), 2) AS pct_of_customers,
+    ROUND(COUNT(CustomerID) * 100.0 / NULLIF((SELECT COUNT(*) FROM customer_rfm_segments), 0), 2) AS pct_of_customers,
     ROUND(SUM(Monetary), 2) AS total_revenue,
-    ROUND(SUM(Monetary) * 100.0 / (SELECT SUM(Monetary) FROM customer_rfm_segments), 2) AS pct_of_revenue,
+    ROUND(SUM(Monetary) * 100.0 / NULLIF((SELECT SUM(Monetary) FROM customer_rfm_segments), 0), 2) AS pct_of_revenue,
     ROUND(AVG(Monetary), 2) AS avg_monetary_spend,
     ROUND(AVG(Recency), 1) AS avg_recency_days,
     ROUND(AVG(Frequency), 1) AS avg_order_frequency
@@ -118,7 +122,7 @@ SELECT
     Segment_Tier,
     COUNT(CustomerID) AS customers_in_tier,
     ROUND(SUM(Monetary), 2) AS tier_revenue,
-    ROUND(SUM(Monetary) * 100.0 / (SELECT SUM(Monetary) FROM customer_rfm_segments), 2) AS revenue_share_pct,
+    ROUND(SUM(Monetary) * 100.0 / NULLIF((SELECT SUM(Monetary) FROM customer_rfm_segments), 0), 2) AS revenue_share_pct,
     ROUND(AVG(Monetary), 2) AS avg_customer_value
 FROM customer_rfm_segments
 GROUP BY Segment_Tier
